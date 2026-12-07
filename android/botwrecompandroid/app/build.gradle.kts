@@ -18,11 +18,11 @@ android {
     ndkVersion = "30.0.16248370"
 
     defaultConfig {
-        applicationId = "com.botwrecomp.android"
+        applicationId = "com.botwrecomp.malig715"
         minSdk = 30
         targetSdk = 36
         versionCode = 62
-        versionName = "0.6.4-beta"
+        versionName = "0.6.4-Mali-G715-V1"
         ndk {
             abiFilters += "arm64-v8a"
         }
