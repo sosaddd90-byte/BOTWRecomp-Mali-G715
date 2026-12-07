@@ -24,7 +24,9 @@ jobs:
           java-version: '17'
 
       - name: Setup Android SDK
-        uses: android-actions/setup-android@v3
+        uses: android-actions/setup-android@v4
+        with:
+          packages: platform-tools
 
       - name: Install build tools
         run: |
@@ -42,12 +44,11 @@ jobs:
         run: |
           cd android/botwrecompandroid
           chmod +x gradlew
-          ./gradlew assembleRelease --stacktrace
+          ./gradlew assembleDebug --stacktrace
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: BOTWRecomp-Mali-G715
-          path: android/botwrecompandroid/app/build/outputs/apk/release/*.apk
+          path: android/botwrecompandroid/app/build/outputs/apk/debug/*.apk
           if-no-files-found: error
-          
