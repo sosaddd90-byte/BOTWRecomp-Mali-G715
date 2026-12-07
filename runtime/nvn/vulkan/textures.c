@@ -728,7 +728,7 @@ static void create_image(NvnTexture *t, TexBackend *b) {
         if (half < 0) {
             extern bool vk_low_ram(void);
             const char *e = getenv("LARECOMP_HALF_TEXTURES");
-            half = e ? atoi(e) != 0 : vk_low_ram();
+            half = e ? atoi(e) != 0 : (vk_low_ram() || (vk_driver_is_mali() && bc_cpu_device()));
             if (half) LOG("[vk] textures from their second level (half size): low RAM\n");
         }
         b->skip = 0;
