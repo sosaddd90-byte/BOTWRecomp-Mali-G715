@@ -46,9 +46,26 @@ jobs:
           chmod +x gradlew
           ./gradlew assembleDebug --stacktrace
 
-      - name: Upload APK
+      - name: Sign Mali APK
+        env:
+          KEYSTORE_BASE64: ${{ secrets.MALI_KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.MALI_KEYSTORE_PASSWORD }}
+        run: |
+          set -e
+          umask 077
+          KEY="$RUNNER_TEMP/mali-g715.jks"
+          trap 'rm -f "$KEY"' EXIT
+          printf '%s' "$KEYSTORE_BASE64" | base64 -d > "$KEY"
+          APK="android/botwrecompandroid/app/build/outputs/apk/debug/app-debug.apk"
+          SIGNER="$ANDROID_HOME/build-tools/36.0.0/apksigner"
+          mkdir -p signed
+          "$SIGNER" sign --ks "$KEY" --ks-key-alias mali --ks-pass env:KEYSTORE_PASSWORD --key-pass env:KEYSTORE_PASSWORD --out signed/Mali-G715.apk "$APK"
+          "$SIGNER" verify --verbose --print-certs signed/Mali-G715.apk
+
+      - name: Upload signed APK
         uses: actions/upload-artifact@v4
         with:
           name: BOTWRecomp-Mali-G715
-          path: android/botwrecompandroid/app/build/outputs/apk/debug/*.apk
+          path: signed/Mali-G715.apk
           if-no-files-found: error
+          
