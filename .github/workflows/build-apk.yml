@@ -23,6 +23,18 @@ jobs:
           distribution: temurin
           java-version: '17'
 
+      - name: Check signing key
+        env:
+          KEYSTORE_BASE64: ${{ secrets.MALI_KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.MALI_KEYSTORE_PASSWORD }}
+        run: |
+          set -e
+          umask 077
+          KEY="$RUNNER_TEMP/check.jks"
+          trap 'rm -f "$KEY"' EXIT
+          printf '%s' "$KEYSTORE_BASE64" | base64 -d > "$KEY"
+          keytool -list -storetype PKCS12 -keystore "$KEY" -storepass:env KEYSTORE_PASSWORD -alias mali
+
       - name: Setup Android SDK
         uses: android-actions/setup-android@v4
         with:
@@ -59,7 +71,7 @@ jobs:
           APK="android/botwrecompandroid/app/build/outputs/apk/debug/app-debug.apk"
           SIGNER="$ANDROID_HOME/build-tools/36.0.0/apksigner"
           mkdir -p signed
-          "$SIGNER" sign --ks "$KEY" --ks-key-alias mali --ks-pass env:KEYSTORE_PASSWORD --key-pass env:KEYSTORE_PASSWORD --out signed/Mali-G715.apk "$APK"
+          "$SIGNER" sign --ks "$KEY" --ks-type PKCS12 --ks-key-alias mali --ks-pass env:KEYSTORE_PASSWORD --key-pass env:KEYSTORE_PASSWORD --out signed/Mali-G715.apk "$APK"
           "$SIGNER" verify --verbose --print-certs signed/Mali-G715.apk
 
       - name: Upload signed APK
