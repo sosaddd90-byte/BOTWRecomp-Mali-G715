@@ -1,0 +1,17 @@
+diff --git a/runtime/nvn/vulkan/exec.c b/runtime/nvn/vulkan/exec.c
+--- a/runtime/nvn/vulkan/exec.c
++++ b/runtime/nvn/vulkan/exec.c
+@@ -7736,4 +7736,12 @@
+         static int nearest = -1;
+         static VkSampler ns;
+-        if (nearest < 0) nearest = getenv("LARECOMP_VS_NEAREST") != NULL;
++        if (nearest < 0) {
++            const char *e = getenv("LARECOMP_VS_NEAREST");
++            // Mali-G715: enable the existing vertex-texture nearest-sampling diagnostic by default.
++            // LARECOMP_VS_NEAREST=0 disables it; =1 forces it on for diagnosis on other GPUs.
++            nearest = e ? atoi(e) != 0 :
++                       (g_vk.props.vendorID == 0x13B5 && strstr(g_vk.props.deviceName, "G715") != NULL);
++        }
+         if (nearest && stage == 0 && !st_->shadow) {
++            static int told;
++            if (!told++) LOG("[vk] vertex textures: nearest sampling enabled (Mali-G715 test)\n");
