@@ -258,7 +258,7 @@ static bool row_item(Row &r, bool *hovered = NULL, bool *focused = NULL) {
     bool foc = nav_focused(), hov = ImGui::IsItemHovered() && ImGui::GetIO().MouseSource == ImGuiMouseSource_Mouse;
     bool held = ImGui::IsItemActive() && g_drag_id != r.id;
     ImGui::EndDisabled();
-    if (g_take_first && !r.off) {  // (opt_focus_first)
+    if (g_take_first && !r.off && r.id != 0) {  // (opt_focus_first)
         g_take_first = false;
         ImGui::SetFocusID(r.id, ImGui::GetCurrentWindow());
         ImGui::SetNavCursorVisible(true);
@@ -520,10 +520,12 @@ bool opt_button(const char *label, const char *desc, const char *btn, int sheika
     return hit;
 }
 
-bool opt_radio(const char *label, bool selected, const char *desc) {
+bool opt_radio(const char *label, bool selected, const char *desc, bool focus) {
     ImGui::PushID(label);
     Row r = row_layout(label, desc, 24 * k, 24 * k, false);
     bool hit = row_item(r);
+    // Set focus while the InvisibleButton's ID is still available; row_end() submits Dummy(0, 0).
+    if (focus && r.id != 0) ImGui::SetFocusID(r.id, ImGui::GetCurrentWindow());
     row_copy(r);
     if (selected) icon(ImGui::GetWindowDrawList(), I_CHECK, ImVec2(r.ctl.x + 12 * k, r.ctl.y + 12 * k), 24,
                        alpha(IM_COL32_WHITE, r.off ? 0.4f : 1));
@@ -586,13 +588,14 @@ bool opt_card(const char *name, const char *detail, int ic, const char *count, c
     ImGui::BeginDisabled(off);
     ImGui::PushStyleColor(ImGuiCol_NavCursor, 0);
     bool hit = ImGui::InvisibleButton("##card", ImVec2(x1 - x0, h), ImGuiButtonFlags_EnableNav);
+    ImGuiID item_id = ImGui::GetItemID();
     ImGui::PopStyleColor();
     bool foc = nav_focused(), hov = ImGui::IsItemHovered() && ImGui::GetIO().MouseSource == ImGuiMouseSource_Mouse;
     bool held = ImGui::IsItemActive();
     ImGui::EndDisabled();
-    if (g_take_first && !off) {
+    if (g_take_first && !off && item_id != 0) {
         g_take_first = false;
-        ImGui::SetFocusID(ImGui::GetItemID(), ImGui::GetCurrentWindow());
+        ImGui::SetFocusID(item_id, ImGui::GetCurrentWindow());
         ImGui::SetNavCursorVisible(true);
     }
     ImGui::PopID();

@@ -1495,9 +1495,10 @@ static void tabs_body(float scale, bool in_game, void (*prelaunch)(float)) {
             if (g_focus_tab == -1 && !prelaunch) g_focus_tab = 8;  // (no Prelaunch in game: Controls, the first tab)
             bool focus_here = g_focus_tab == t.id || (g_focus_tab == -100 && t.id == g_tab);
             bool open = ImGui::BeginTabItem(lbl, NULL, f);
+            ImGuiID tab_id = ImGui::GetItemID();
             ImGui::PopStyleColor(lit ? 3 : 1);
-            if (focus_here) {  // the controller's cursor starts on this tab (SetKeyboardFocusHere skips tabs: no tab stop)
-                ImGui::SetFocusID(ImGui::GetItemID(), ImGui::GetCurrentWindow());
+            if (focus_here && tab_id != 0) {  // the controller's cursor starts on this tab (SetKeyboardFocusHere skips tabs: no tab stop)
+                ImGui::SetFocusID(tab_id, ImGui::GetCurrentWindow());
                 ImGui::SetNavCursorVisible(true);
                 // a few frames: the page's child window appearing makes ImGui pick its first widget once it's laid out
                 if (++g_focus_frames >= 4) g_focus_tab = -99, g_focus_frames = 0;
