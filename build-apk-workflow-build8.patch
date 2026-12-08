@@ -1,0 +1,15 @@
+diff --git a/.github/workflows/build-apk.yml b/.github/workflows/build-apk.yml
+--- a/.github/workflows/build-apk.yml
++++ b/.github/workflows/build-apk.yml
+@@ -17,6 +17,12 @@ jobs:
+           git apply BOTWRecomp-Build7-ImGuiFocus.patch
+           git diff --check
+           git diff --stat
++      - name: Apply Build 8 Mali-G715 vertex sampling patch
++        run: |
++          set -e
++          git apply --check BOTWRecomp-Build8-Mali-G715-VSNearest.patch
++          git apply BOTWRecomp-Build8-Mali-G715-VSNearest.patch
++          git diff --check
++          git diff --stat
+       - name: Setup Java
