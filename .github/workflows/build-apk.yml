@@ -5,6 +5,7 @@ on:
   push:
     branches:
       - fix/mali-g715-build8-apk
+      - perf/build12-mali-g715-fps
 
 permissions:
   contents: read
@@ -55,10 +56,15 @@ jobs:
           bash android/deps/build_ffmpeg.sh
           bash android/deps/build_gen_deps.sh
 
-      - name: Verify Mali-G715 and ImGui source fixes
+      - name: Verify Build 12 FPS profile and ImGui fix
         run: |
           set -e
-          grep -F 'vertex textures: nearest sampling enabled (Mali-G715 test)' runtime/nvn/vulkan/exec.c
+          grep -F 'nearest = e && atoi(e) != 0;' runtime/nvn/vulkan/exec.c
+          ! grep -F 'nearest sampling enabled (Mali-G715 test)' runtime/nvn/vulkan/exec.c
+          grep -F '.res_mode = RES_DYNAMIC' runtime/settings.c
+          grep -F '.out_lines = 720' runtime/settings.c
+          grep -F '.shadows = false' runtime/settings.c
+          grep -F 'vk_driver_is_mali' runtime/nvn/output_scale.c
           grep -F 'bool opt_radio(const char *label, bool selected, const char *desc, bool focus = false);' runtime/ui/option_rows.h
           git diff --check
 
