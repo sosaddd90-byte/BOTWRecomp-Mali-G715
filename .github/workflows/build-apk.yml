@@ -5,10 +5,9 @@ on:
 
 permissions:
   contents: read
-
 jobs:
-  build:
-    runs-on: ubuntu-latest
+ build: 
+    run-on: ubuntu-latest
     timeout-minutes: 180
 
     steps:
@@ -23,6 +22,14 @@ jobs:
           git apply BOTWRecomp-Build7-ImGuiFocus.patch
           git diff --check
           git diff --stat
+      - name: Apply Build 8 Mali-G715 vertex sampling patch
+        run: |
+          set -e
+          git apply --check BOTWRecomp-Build8-Mali-G715-VSNearest.patch
+          git apply BOTWRecomp-Build8-Mali-G715-VSNearest.patch
+          git diff --check
+          git diff --stat
+
       - name: Setup Java
         uses: actions/setup-java@v4
         with:
