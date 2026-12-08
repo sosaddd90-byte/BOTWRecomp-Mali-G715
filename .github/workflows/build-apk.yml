@@ -16,7 +16,13 @@ jobs:
         uses: actions/checkout@v4
         with:
           submodules: recursive
-
+      - name: Apply Build 7 ImGui focus patch
+        run: |
+          set -e
+          git apply --check BOTWRecomp-Build7-ImGuiFocus.patch
+          git apply BOTWRecomp-Build7-ImGuiFocus.patch
+          git diff --check
+          git diff --stat
       - name: Setup Java
         uses: actions/setup-java@v4
         with:
