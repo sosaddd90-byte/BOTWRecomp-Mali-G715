@@ -1,7 +1,7 @@
 diff --git a/runtime/nvn/vulkan/exec.c b/runtime/nvn/vulkan/exec.c
 --- a/runtime/nvn/vulkan/exec.c
 +++ b/runtime/nvn/vulkan/exec.c
-@@ -7736,4 +7736,12 @@
+@@ -7735,4 +7735,12 @@
          static int nearest = -1;
          static VkSampler ns;
 -        if (nearest < 0) nearest = getenv("LARECOMP_VS_NEAREST") != NULL;
