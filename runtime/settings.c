@@ -41,7 +41,7 @@ Settings g_settings = {
     .movie_audio = true,
     .motion = true,
     .pad_gyro_axes_rev = PAD_GYRO_AXES_REV,
-    .shadows = true,
+    .shadows = false,  // Build 12 FPS preset: skip the game's shadow draws by default
     .coop_port = 47000,
 #ifdef __ANDROID__
     .show_fps = true,  // (the performance overlay, ui/perf_overlay.mm: on until turned off in the menu)
@@ -79,8 +79,7 @@ Settings g_settings = {
     .event_fps_unlock = false,  // (some events count frames: hle/framepace.c in_event)
     .fps_mode = 1,  // (30: the game's own choice dropped the overworld to 20, where the GPU's clocks settled low)
     .thermal_cap = true,  // (hle/framepace.c: 60 / 45 fps drop to 30 while the phone is too hot)
-    .res_mode = 1,  // (1x: the Switch's 900p scene, the HUD at the screen's resolution - Match display drew the scene at
-                    // 2560x1440 on the POCO F7 Ultra: 22 fps)
+    .res_mode = RES_DYNAMIC,  // Build 12 FPS preset: adapt scene resolution to the 30 fps budget (50%-100%)
 #else
     .show_fps = false,
 #endif
@@ -90,8 +89,7 @@ Settings g_settings = {
     .pipe_prewarm = false,      // (an experiment: vulkan/pipeline_prewarm.inc)
     .core_turns = false,        // (an experiment for #401: kernel.c core0_init)
     .sync_lag = true,           // (a few more fps; the CPU's reads of GPU results a frame old: nvn/objects.c nvnSyncWait)
-    .out_lines = OUT_AUTO,      // (POCO F7 Ultra, 3200x1440, 1.8.2's Great Plateau: GPU 22.8 ms a frame at the screen's,
-                                // 18.6 at 1080 lines with a larger scene - the final image's passes over 2.2x the pixels)
+    .out_lines = 720,           // Build 12 FPS preset: smaller final image and fewer post-processing pixels
 #else
     .upscaler = UPSCALE_SHARP,  // (MetalFX on macOS, AMD FSR 1 on Windows)
 #endif
