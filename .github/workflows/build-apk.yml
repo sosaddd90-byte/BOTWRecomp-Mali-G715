@@ -7,7 +7,7 @@ permissions:
   contents: read
 jobs:
  build: 
-    run-on: ubuntu-latest
+    runs-on: ubuntu-latest
     timeout-minutes: 180
 
     steps:
