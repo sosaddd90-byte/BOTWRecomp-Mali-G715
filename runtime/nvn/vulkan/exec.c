@@ -7736,14 +7736,9 @@ static void texture_info(int stage, ShaderInfo *si, int i, VkDescriptorImageInfo
         static VkSampler ns;
         if (nearest < 0) {
             const char *e = getenv("LARECOMP_VS_NEAREST");
-            // Mali-G715: enable the existing vertex-texture nearest-sampling diagnostic by default.
-            // LARECOMP_VS_NEAREST=0 disables it; =1 forces it on for diagnosis on other GPUs.
-            nearest = e ? atoi(e) != 0 :
-                       (g_vk.props.vendorID == 0x13B5 && strstr(g_vk.props.deviceName, "G715") != NULL);
+            nearest = e && atoi(e) != 0;  // opt-in diagnostic only; never force it on Mali-G715
         }
         if (nearest && stage == 0 && !st_->shadow) {
-            static int told;
-            if (!told++) LOG("[vk] vertex textures: nearest sampling enabled (Mali-G715 test)\n");
             if (!ns) {
                 VkSamplerCreateInfo ci = {.sType = VK_STRUCTURE_TYPE_SAMPLER_CREATE_INFO, .magFilter = VK_FILTER_NEAREST,
                                           .minFilter = VK_FILTER_NEAREST, .mipmapMode = VK_SAMPLER_MIPMAP_MODE_NEAREST,
