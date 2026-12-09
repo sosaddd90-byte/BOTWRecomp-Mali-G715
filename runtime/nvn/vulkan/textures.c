@@ -68,13 +68,13 @@ static VkFormat depth16(void) {
         int pick = g_settings.depth16;
         const char *e = getenv("LARECOMP_DEPTH16"), *why = "settings";
         if (e && *e) pick = !strcmp(e, "d16") ? 0 : !strcmp(e, "d32") ? 1 : !strcmp(e, "d24") ? 2 : -1, why = "LARECOMP_DEPTH16";
-        // Automatic: D16 where it works on other GPUs. On Mali, prefer D24 when supported:
-        // the wider shadow depth avoids relying on D16 precision on this driver family. D24's depth-bias unit
-        // is scaled back to the game's D16 unit in exec.c; if D24 is unavailable, keep D16 when it works.
-        // Maleoon rejects D16 views (#301), so it uses D24 or D32. D32 can make scenes too dark (#516).
-        if (pick < 0 && g_vk.props.vendorID == 0x13b5) {
+        // Automatic: D16 where it works on other GPUs. On this Immortalis-G715 MC11, prefer D24 when supported:
+        // the wider shadow depth avoids relying on D16 precision. D24's depth-bias unit is scaled back to the game's
+        // D16 unit in exec.c; if D24 is unavailable, keep D16 when it works. Maleoon rejects D16 views (#301).
+        // D32 can make scenes too dark (#516).
+        if (pick < 0 && g_vk.props.vendorID == 0x13b5 && g_vk.props.deviceID == 0xb8a21020) {
             pick = depth_format_ok(VK_FORMAT_X8_D24_UNORM_PACK32) ? 2 : d16_ok ? 0 : 1;
-            why = "automatic: Mali prefers D24 for shadow stability";
+            why = "automatic: Immortalis-G715 prefers D24 for shadow stability";
         } else if (pick < 0 && d16_ok && g_vk.props.vendorID != 0x19e5) pick = 0, why = "automatic";
         else if (pick < 0) {
             pick = depth_format_ok(VK_FORMAT_X8_D24_UNORM_PACK32) ? 2 : 1;
